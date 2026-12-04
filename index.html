@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1424">
+  <meta name="description" content="AI MARKET PRO — laboratoire éducatif d'analyse EUR/USD en simulation.">
+  <link rel="manifest" href="manifest.json">
+  <title>AI MARKET PRO — Simulation</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1424;--panel:#121f33;--panel2:#182941;--line:#263a55;--text:#edf4ff;--muted:#9db0c9;--blue:#61b8f4;--green:#48d6a0;--red:#ff7885;--yellow:#f6c86b}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1424,#101e32 65%,#0b1424);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    header{padding:calc(18px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;justify-content:space-between;max-width:900px;margin:auto}
+    .brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:#173a59;display:grid;place-items:center;color:#8bd2ff;font-size:22px}.brand strong{display:block;letter-spacing:.5px}.brand small,.muted{color:var(--muted)}
+    .pill{border:1px solid #27644f;color:#7de8bd;background:#123629;padding:6px 10px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.5px}
+    main{max-width:900px;margin:auto;padding:0 14px 35px}.tabs{display:flex;gap:7px;overflow:auto;padding:8px 0 14px}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 13px;border-radius:12px;white-space:nowrap;font-weight:600}.tab.active{background:#1a3a58;color:#dff3ff;border-color:#3676a5}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card{background:linear-gradient(145deg,var(--panel),#101c2e);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px;box-shadow:0 8px 25px #0002}
+    .wide{grid-column:1/-1}.eyebrow{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.8px}.price{font-size:31px;font-weight:750;letter-spacing:-1px;margin:8px 0 3px}.status{font-size:21px;font-weight:800;margin:7px 0}.status.up{color:var(--green)}.status.down{color:var(--red)}.status.wait{color:var(--yellow)}
+    .metric{font-size:21px;font-weight:700;margin-top:7px}.small{font-size:12px;color:var(--muted);line-height:1.5}.section-title{font-size:17px;margin:4px 0 12px}.chart-wrap{height:190px;margin-top:8px}canvas{width:100%;height:100%;display:block}
+    button,select,textarea{font:inherit}button.primary{background:#2378b7;color:white;border:0;border-radius:12px;padding:12px 15px;font-weight:700;width:100%;margin-top:10px}button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:10px 12px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px}.row + .row{margin-top:10px}select,textarea{width:100%;background:#0d192a;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px}textarea{min-height:94px;resize:vertical}
+    .tag{font-size:11px;border:1px solid var(--line);padding:4px 8px;border-radius:20px;color:var(--muted)}.divider{height:1px;background:var(--line);margin:13px 0}
+    .history-item{padding:12px 0;border-bottom:1px solid var(--line)}.history-item:last-child{border:0}.hidden{display:none!important}
+    footer{text-align:center;color:var(--muted);font-size:11px;padding:14px 5px 25px}.notice{border:1px solid #765c2b;background:#302713;color:#f9d992;padding:12px;border-radius:13px;font-size:12px;line-height:1.5;margin-bottom:12px}
+    @media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.chart-card{grid-column:span 2}.status-card{grid-column:span 2}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">⌁</div><div><strong>AI MARKET PRO</strong><small>Laboratoire d'analyse • EUR/USD</small></div></div>
+  <span class="pill">SIMULATION</span>
+</header>
+<main>
+  <div class="notice">Mode éducatif uniquement : prix générés pour la démonstration. Aucune donnée de marché en direct, aucun ordre, aucun dépôt et aucune promesse de prédiction.</div>
+  <nav class="tabs" aria-label="Navigation">
+    <button class="tab active" data-tab="home">Accueil</button>
+    <button class="tab" data-tab="analysis">Analyse</button>
+    <button class="tab" data-tab="history">Historique</button>
+    <button class="tab" data-tab="settings">Réglages</button>
+  </nav>
+
+  <section id="home">
+    <div class="grid">
+      <article class="card status-card">
+        <div class="row"><span class="eyebrow">EUR/USD • bougies fictives</span><span class="tag">5 minutes</span></div>
+        <div class="price" id="lastPrice">1.08500</div>
+        <div class="small">Dernier prix simulé • pas un cours réel</div>
+        <div class="divider"></div>
+        <div class="eyebrow">Observation du modèle de règles</div>
+        <div class="status wait" id="marketState">ATTENDRE</div>
+        <div class="small" id="stateReason">Chargement des observations...</div>
+      </article>
+      <article class="card chart-card">
+        <div class="row"><strong>Graphique pédagogique</strong><span class="tag">60 points</span></div>
+        <div class="chart-wrap"><canvas id="priceChart" aria-label="Graphique des prix simulés"></canvas></div>
+        <div class="small">Courbe synthétique, créée localement dans ton navigateur.</div>
+      </article>
+      <article class="card"><div class="eyebrow">RSI 14</div><div class="metric" id="rsiValue">—</div><div class="small" id="rsiNote">Momentum</div></article>
+      <article class="card"><div class="eyebrow">EMA 20</div><div class="metric" id="ema20Value">—</div><div class="small">Moyenne mobile exponentielle</div></article>
+      <article class="card"><div class="eyebrow">EMA 50</div><div class="metric" id="ema50Value">—</div><div class="small">Moyenne mobile exponentielle</div></article>
+      <article class="card"><div class="eyebrow">MACD</div><div class="metric" id="macdValue">—</div><div class="small" id="macdNote">Ligne MACD simplifiée</div></article>
+    </div>
+    <button class="primary" id="refreshBtn">Générer une nouvelle simulation</button>
+  </section>
+
+  <section id="analysis" class="hidden">
+    <article class="card">
+      <h2 class="section-title">Analyse technique pédagogique</h2>
+      <p class="small">Les indicateurs décrivent uniquement la série synthétique affichée. Ils ne prédisent pas la prochaine bougie.</p>
+      <div class="row"><span>Support observé (minimum)</span><strong id="supportValue">—</strong></div>
+      <div class="row"><span>Résistance observée (maximum)</span><strong id="resistanceValue">—</strong></div>
+      <div class="row"><span>Amplitude de la série</span><strong id="rangeValue">—</strong></div>
+      <div class="divider"></div>
+      <label class="eyebrow" for="priceInput">Saisir des prix fictifs séparés par des virgules (au moins 50)</label>
+      <textarea id="priceInput" spellcheck="false" placeholder="Ex. 1.0840, 1.0845, 1.0842..."></textarea>
+      <button class="primary" id="analyzeInput">Analyser cette série</button>
+      <p class="small" id="inputMessage">Les valeurs saisies remplacent temporairement la série de démonstration.</p>
+    </article>
+    <article class="card">
+      <h3 class="section-title">Comment lire les résultats ?</h3>
+      <p class="small">EMA : compare des moyennes mobiles. RSI : mesure l'ampleur récente des hausses et baisses. MACD : compare deux moyennes mobiles. Un seul indicateur ne suffit pas à décrire un marché.</p>
+    </article>
+  </section>
+
+  <section id="history" class="hidden">
+    <article class="card">
+      <div class="row"><h2 class="section-title">Historique local</h2><button class="secondary" id="clearHistory">Effacer</button></div>
+      <p class="small">Les sessions sont conservées sur cet appareil avec le stockage du navigateur. Elles ne sont pas envoyées à un serveur.</p>
+      <div id="historyList"></div>
+    </article>
+  </section>
+
+  <section id="settings" class="hidden">
+    <article class="card">
+      <h2 class="section-title">Réglages du prototype</h2>
+      <div class="row"><span>Instrument</span><strong>EUR/USD</strong></div>
+      <div class="row"><span>Horizon de démonstration</span><strong>5 minutes</strong></div>
+      <div class="row"><span>Langue</span><strong>Français</strong></div>
+      <div class="row"><span>Mode de fonctionnement</span><strong>Simulation hors ligne</strong></div>
+      <div class="divider"></div>
+      <button class="secondary" id="installBtn" style="width:100%">Installer / Ajouter à l'écran d'accueil</button>
+      <p class="small" id="installHelp">Sur iPhone : ouvre le site hébergé dans Safari, touche Partager, puis « Sur l'écran d'accueil ». L'installation nécessite un hébergement HTTPS pour fonctionner comme une PWA.</p>
+    </article>
+  </section>
+  <footer>AI MARKET PRO v0.8 • Prototype local • Aucun flux de marché réel • Aucune fonction de trading</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let prices = [];
+let deferredInstall = null;
+
+function ema(values, period) {
+  const k = 2 / (period + 1);
+  let value = values[0];
+  for (let i = 1; i < values.length; i++) value = values[i] * k + value * (1-k);
+  return value;
+}
+function rsi14(values) {
+  const changes = [];
+  for (let i=1;i<values.length;i++) changes.push(values[i]-values[i-1]);
+  const recent = changes.slice(-14);
+  let gains=0, losses=0;
+  recent.forEach(d=>{if(d>0)gains+=d;else losses-=d;});
+  const avgGain=gains/14, avgLoss=losses/14;
+  if(avgLoss===0) return avgGain===0 ? 50 : 100;
+  return 100 - (100/(1+avgGain/avgLoss));
+}
+function macdValue(values) { return ema(values,12)-ema(values,26); }
+function generatePrices() {
+  let p=1.085;
+  const arr=[];
+  for(let i=0;i<60;i++){
+    const drift = Math.sin(i/8)*0.000025 + (Math.random()-0.49)*0.00012;
+    p += drift;
+    arr.push(Number(p.toFixed(5)));
+  }
+  return arr;
+}
+function fmt(n){return Number(n).toFixed(5);}
+function drawChart(values) {
+  const canvas=$('priceChart'), rect=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  canvas.width=Math.max(1,rect.width*dpr); canvas.height=Math.max(1,rect.height*dpr);
+  const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr);
+  const w=rect.width,h=rect.height,pad=12,min=Math.min(...values),max=Math.max(...values),span=max-min||1;
+  ctx.strokeStyle='rgba(157,176,201,.18)';ctx.lineWidth=1;
+  for(let i=1;i<=3;i++){const y=pad+(h-pad*2)*i/4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+  ctx.beginPath();
+  values.forEach((v,i)=>{const x=pad+(w-pad*2)*i/(values.length-1);const y=h-pad-(v-min)/span*(h-pad*2);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
+  ctx.strokeStyle='#61b8f4';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
+}
+function updateUI() {
+  const last=prices.at(-1), e20=ema(prices,20), e50=ema(prices,50), rsi=rsi14(prices), macd=macdValue(prices);
+  const min=Math.min(...prices), max=Math.max(...prices);
+  $('lastPrice').textContent=fmt(last);$('ema20Value').textContent=fmt(e20);$('ema50Value').textContent=fmt(e50);
+  $('rsiValue').textContent=rsi.toFixed(1);$('macdValue').textContent=macd.toFixed(6);
+  $('rsiNote').textContent=rsi>=70?'Zone haute (≥ 70)':rsi<=30?'Zone basse (≤ 30)':'Zone intermédiaire';
+  $('macdNote').textContent=macd>0?'Valeur positive':macd<0?'Valeur négative':'Proche de zéro';
+  $('supportValue').textContent=fmt(min);$('resistanceValue').textContent=fmt(max);
+  $('rangeValue').textContent=fmt(max-min);
+  let state='ATTENDRE',reason='Les indicateurs ne donnent pas une lecture commune.';
+  if(e20>e50 && macd>0 && rsi>50){state='HAUSSIER';reason='EMA 20 au-dessus de EMA 50, MACD positif et RSI au-dessus de 50.';}
+  else if(e20<e50 && macd<0 && rsi<50){state='BAISSIER';reason='EMA 20 sous EMA 50, MACD négatif et RSI sous 50.';}
+  $('marketState').textContent=state;$('marketState').className='status '+(state==='HAUSSIER'?'up':state==='BAISSIER'?'down':'wait');
+  $('stateReason').textContent=reason;
+  drawChart(prices);
+}
+function getHistory(){try{return JSON.parse(localStorage.getItem('amp_history')||'[]')}catch(e){return []}}
+function saveSession(){
+  const list=getHistory();
+  list.unshift({date:new Date().toLocaleString('fr-FR'),price:fmt(prices.at(-1)),rsi:rsi14(prices).toFixed(1),ema20:fmt(ema(prices,20)),ema50:fmt(ema(prices,50))});
+  localStorage.setItem('amp_history',JSON.stringify(list.slice(0,50)));
+  renderHistory();
+}
+function renderHistory(){
+  const list=getHistory(), root=$('historyList');
+  if(!list.length){root.innerHTML='<p class="small">Aucune session enregistrée pour le moment.</p>';return;}
+  root.innerHTML=list.map(x=>`<div class="history-item"><div class="row"><strong>${x.date}</strong><span class="tag">Simulation</span></div><div class="small">Prix ${x.price} • RSI ${x.rsi} • EMA20 ${x.ema20} • EMA50 ${x.ema50}</div></div>`).join('');
+}
+function setPrices(arr){prices=arr;updateUI();saveSession();}
+function showTab(name){
+  document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));
+  $(name).classList.remove('hidden');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  if(name==='history')renderHistory();
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+$('refreshBtn').addEventListener('click',()=>setPrices(generatePrices()));
+$('analyzeInput').addEventListener('click',()=>{
+  const arr=$('priceInput').value.split(',').map(x=>Number(x.trim()));
+  if(arr.length<50||arr.some(x=>!Number.isFinite(x)||x<=0)){ $('inputMessage').textContent='Erreur : entre au moins 50 nombres positifs séparés par des virgules.';return; }
+  setPrices(arr);$('inputMessage').textContent='Série analysée et session enregistrée localement.';
+  showTab('home');
+});
+$('clearHistory').addEventListener('click',()=>{if(confirm('Effacer tout l’historique local ?')){localStorage.removeItem('amp_history');renderHistory();}});
+$('installBtn').addEventListener('click',async()=>{
+  if(deferredInstall){deferredInstall.prompt();deferredInstall=null;}
+  else $('installHelp').textContent='Sur iPhone : dans Safari, utilise Partager puis « Sur l’écran d’accueil ». Il faut d’abord héberger le dossier sur un site HTTPS.';
+});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;});
+window.addEventListener('resize',()=>drawChart(prices));
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+prices=generatePrices();updateUI();renderHistory();
+</script>
+</body>
+</html>
